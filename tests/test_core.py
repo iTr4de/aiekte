@@ -4,7 +4,8 @@ from pathlib import Path
 class T(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp(); src = Path(__file__).resolve().parents[1]
-        for x in ("raw", "wiki", "eval"): shutil.copytree(src / x, Path(self.d) / x)
+        for x in ("wiki", "eval"): shutil.copytree(src / x, Path(self.d) / x)
+        shutil.copy2(src / "sources.jsonl", self.d)
         os.environ["EXPERTWIKI_ROOT"] = self.d
         import importlib, expertwiki.core as c; self.c = importlib.reload(c)
     def tearDown(self): shutil.rmtree(self.d)
@@ -16,9 +17,19 @@ class T(unittest.TestCase):
     def test_ingest_dedup(self):
         f = Path(self.d) / "x.txt"; f.write_text("hello")
         self.assertEqual(self.c.ingest([f]), ["x.txt"]); self.assertEqual(self.c.ingest([f]), [])
+    def test_ingest_registers_and_lint_requires_license(self):
+        f = Path(self.d) / "x.txt"; f.write_text("hello")
+        self.c.ingest([f], url="https://example.com/x")
+        self.assertEqual(self.c.register()["x.txt"]["url"], "https://example.com/x")
+        self.assertEqual(self.c.lint(), ["sources.jsonl: x.txt: missing license"])
+    def test_ingest_rejects_name_collision(self):
+        f = Path(self.d) / "x.txt"; f.write_text("one"); self.c.ingest([f])
+        f.write_text("two")
+        with self.assertRaises(ValueError): self.c.ingest([f])
+        self.assertEqual((Path(self.d) / "raw/x.txt").read_text(), "one")
     def test_lint_catches_broken(self):
         (Path(self.d) / "wiki/concepts/bad.md").write_text("---\ntitle: B\ntype: concept\nsources: [nope.md]\n---\n[[missing]]")
         txt = "\n".join(self.c.lint())
-        for s in ("source not in raw", "broken link", "orphan"): self.assertIn(s, txt)
+        for s in ("source not in sources.jsonl", "broken link", "orphan"): self.assertIn(s, txt)
 
 if __name__ == "__main__": unittest.main()

@@ -1,0 +1,14 @@
+name: Propose a topic
+description: Suggest expert knowledge to add
+body:
+  - type: textarea
+    attributes: {label: What should people be able to do after reading this?}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Key sources (links)}
+    validations: {required: true}
+  - type: dropdown
+    attributes:
+      label: Your role
+      options: [I can write it, I can review it, I want to learn it]
+    validations: {required: true}

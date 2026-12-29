@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(os.environ.get("EXPERTWIKI_ROOT", "."))
 RAW, WIKI, DB = ROOT / "raw", ROOT / "wiki", ROOT / ".index.sqlite"
+REG = ROOT / "sources.jsonl"
 LINK = re.compile(r"\[\[([^\]|#]+)")
 MAX_WORDS = 1200
 
@@ -21,15 +22,29 @@ def log(msg):
 
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
-def ingest(files):
+def register():
+    """Public source register: id -> metadata. The files themselves stay local in raw/."""
+    if not REG.exists(): return {}
+    rows = [json.loads(l) for l in REG.read_text().splitlines() if l.strip()]
+    return {r["id"]: r for r in rows}
+
+def ingest(files, url="", license="", title=""):
+    if (url or title) and len(files) > 1:
+        raise ValueError("--url and --title describe one source; ingest files one at a time")
     RAW.mkdir(exist_ok=True)
-    known = {sha(p) for p in RAW.iterdir() if p.is_file()}
+    reg = register(); known = {r.get("sha256") for r in reg.values()}
     added = []
     for f in files:
-        h = sha(f)
+        h, name = sha(f), Path(f).name
         if h in known: continue
-        dst = RAW / Path(f).name
-        shutil.copy2(f, dst); known.add(h); added.append(dst.name)
+        dst = RAW / name
+        if name in reg or (dst.exists() and sha(dst) != h):
+            raise ValueError(f"source id already used by different content: {name}")
+        if not dst.exists(): shutil.copy2(f, dst)
+        row = {"id": name, "title": title or name, "url": url, "license": license,
+               "accessed": str(date.today()), "sha256": h}
+        with open(REG, "a") as out: out.write(json.dumps(row, ensure_ascii=False) + "\n")
+        known.add(h); reg[name] = row; added.append(name)
     if added: log("ingest " + ", ".join(added))
     return added
 
@@ -69,6 +84,11 @@ def search(q, k=5):
 
 def lint():
     issues, slugs = [], {slug(p) for p in pages()}
+    reg = register()
+    for r in reg.values():
+        if not str(r.get("url", "")).startswith(("http://", "https://")):
+            issues.append(f"sources.jsonl: {r['id']}: missing url")
+        if not r.get("license"): issues.append(f"sources.jsonl: {r['id']}: missing license")
     names = {s.split("/")[-1] for s in slugs} | slugs
     linked = set()
     for p in pages():
@@ -76,7 +96,7 @@ def lint():
         for k in ("title", "type", "sources"):
             if k not in m: issues.append(f"{s}: missing frontmatter '{k}'")
         for src in m.get("sources", []) or []:
-            if not (RAW / src).exists(): issues.append(f"{s}: source not in raw/: {src}")
+            if src not in reg: issues.append(f"{s}: source not in sources.jsonl: {src}")
         for l in LINK.findall(b):
             l = l.strip(); linked.add(l)
             if l not in names: issues.append(f"{s}: broken link [[{l}]]")

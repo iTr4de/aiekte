@@ -5,13 +5,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="expertwiki")
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("init"); sp.add_parser("index"); sp.add_parser("lint")
-    sp.add_parser("ingest").add_argument("files", nargs="+")
+    g = sp.add_parser("ingest"); g.add_argument("files", nargs="+")
+    for o in ("url", "license", "title"): g.add_argument("--" + o, default="")
     s = sp.add_parser("search"); s.add_argument("q"); s.add_argument("-k", type=int, default=5)
     a = sp.add_parser("ask"); a.add_argument("q")
     e = sp.add_parser("eval"); e.add_argument("--file", default="eval/questions.jsonl"); e.add_argument("--llm", action="store_true")
+    e.add_argument("--min-retrieval", type=float, default=0.0)
     x = ap.parse_args(argv)
     if x.cmd == "init": core.init(); print("initialized")
-    elif x.cmd == "ingest": print("added:", core.ingest(x.files))
+    elif x.cmd == "ingest": print("added:", core.ingest(x.files, x.url, x.license, x.title))
     elif x.cmd == "index": print("indexed", core.index(), "pages")
     elif x.cmd == "search":
         for sl, t, _ in core.search(x.q, x.k): print(f"{sl}\t{t}")
@@ -20,4 +22,5 @@ def main(argv=None):
     elif x.cmd == "ask": print(core.ask(x.q))
     elif x.cmd == "eval":
         r = core.evaluate(x.file, x.llm); print(json.dumps({k: r[k] for k in ("n", "coverage", "retrieval")}))
+        return 1 if r["retrieval"] < x.min_retrieval else 0
     return 0
