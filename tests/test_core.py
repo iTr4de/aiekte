@@ -6,8 +6,8 @@ class T(unittest.TestCase):
         self.d = tempfile.mkdtemp(); src = Path(__file__).resolve().parents[1]
         for x in ("wiki", "eval"): shutil.copytree(src / x, Path(self.d) / x)
         shutil.copy2(src / "sources.jsonl", self.d)
-        os.environ["EXPERTWIKI_ROOT"] = self.d
-        import importlib, expertwiki.core as c; self.c = importlib.reload(c)
+        os.environ["AIEKTE_ROOT"] = self.d
+        import importlib, aiekte.core as c; self.c = importlib.reload(c)
     def tearDown(self): shutil.rmtree(self.d)
     def test_lint_clean(self): self.assertEqual(self.c.lint(), [])
     def test_search(self):

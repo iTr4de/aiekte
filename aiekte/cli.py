@@ -2,7 +2,7 @@ import argparse, json, sys
 from . import core
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="expertwiki")
+    ap = argparse.ArgumentParser(prog="aiekte")
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("init"); sp.add_parser("index"); sp.add_parser("lint")
     g = sp.add_parser("ingest"); g.add_argument("files", nargs="+")

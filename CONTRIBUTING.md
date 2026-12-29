@@ -4,7 +4,7 @@
 
 One pull request contains:
 
-1. **Sources:** `python -m expertwiki ingest paper.pdf --url https://... --license "..." --title "..."`. This records the source in `sources.jsonl`. The file stays in your local `raw/` and is never committed.
+1. **Sources:** `python -m aiekte ingest paper.pdf --url https://... --license "..." --title "..."`. This records the source in `sources.jsonl`. The file stays in your local `raw/` and is never committed.
 2. **A page** in `wiki/`, following [AGENTS.md](AGENTS.md) and linked from `wiki/index.md`.
 3. **At least three questions** in `eval/questions.jsonl` that the page should answer.
 
@@ -12,8 +12,8 @@ Before opening it, run:
 
 ```
 python -m unittest discover tests
-python -m expertwiki lint
-python -m expertwiki eval --min-retrieval 0.8
+python -m aiekte lint
+python -m aiekte eval --min-retrieval 0.8
 ```
 
 ## Rules

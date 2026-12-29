@@ -1,4 +1,6 @@
-# expertwiki
+# AIEKTE
+
+**AI-driven Expert Knowledge Transfer Excellence**
 
 An open community where experts turn what they know into cited wiki pages, and into test questions that show whether the knowledge transfers. Inspired by Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) and [nanochat](https://github.com/karpathy/nanochat); not affiliated with either.
 
@@ -9,10 +11,10 @@ An open community where experts turn what they know into cited wiki pages, and i
 Python 3.11+, no dependencies.
 
 ```
-python -m expertwiki search "wiki pattern"
-python -m expertwiki lint
-python -m expertwiki eval
-python -m expertwiki ask "What is the LLM wiki pattern?"
+python -m aiekte search "wiki pattern"
+python -m aiekte lint
+python -m aiekte eval
+python -m aiekte ask "What is the LLM wiki pattern?"
 ```
 
 `ask` and `eval --llm` need an OpenAI-compatible endpoint. Set `LLM_BASE_URL` (default: Ollama at `http://localhost:11434/v1`), `LLM_MODEL` and `LLM_API_KEY`.
