@@ -27,6 +27,11 @@ class T(unittest.TestCase):
         f.write_text("two")
         with self.assertRaises(ValueError): self.c.ingest([f])
         self.assertEqual((Path(self.d) / "raw/x.txt").read_text(), "one")
+    def test_ingest_restores_missing_local_copy(self):
+        f = Path(self.d) / "x.txt"; f.write_text("hello"); self.c.ingest([f])
+        shutil.rmtree(Path(self.d) / "raw")
+        self.assertEqual(self.c.ingest([f]), [])
+        self.assertEqual((Path(self.d) / "raw/x.txt").read_text(), "hello")
     def test_lint_catches_broken(self):
         (Path(self.d) / "wiki/concepts/bad.md").write_text("---\ntitle: B\ntype: concept\nsources: [nope.md]\n---\n[[missing]]")
         txt = "\n".join(self.c.lint())

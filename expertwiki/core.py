@@ -32,11 +32,15 @@ def ingest(files, url="", license="", title=""):
     if (url or title) and len(files) > 1:
         raise ValueError("--url and --title describe one source; ingest files one at a time")
     RAW.mkdir(exist_ok=True)
-    reg = register(); known = {r.get("sha256") for r in reg.values()}
+    reg = register(); known = {r.get("sha256"): r["id"] for r in reg.values()}
     added = []
     for f in files:
         h, name = sha(f), Path(f).name
-        if h in known: continue
+        if h in known:  # registered already: restore the local copy if a fresh checkout lacks it
+            dst = RAW / known[h]
+            if not dst.exists(): shutil.copy2(f, dst)
+            elif sha(dst) != h: raise ValueError(f"local copy differs from registered source: {known[h]}")
+            continue
         dst = RAW / name
         if name in reg or (dst.exists() and sha(dst) != h):
             raise ValueError(f"source id already used by different content: {name}")
@@ -44,7 +48,7 @@ def ingest(files, url="", license="", title=""):
         row = {"id": name, "title": title or name, "url": url, "license": license,
                "accessed": str(date.today()), "sha256": h}
         with open(REG, "a") as out: out.write(json.dumps(row, ensure_ascii=False) + "\n")
-        known.add(h); reg[name] = row; added.append(name)
+        known[h] = name; reg[name] = row; added.append(name)
     if added: log("ingest " + ", ".join(added))
     return added
 
