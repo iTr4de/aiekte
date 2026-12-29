@@ -31,6 +31,17 @@ class T(unittest.TestCase):
         rebuild.assert_not_called()
     def test_eval(self):
         r = self.c.evaluate(Path(self.d) / "eval/questions.jsonl"); self.assertEqual(r["coverage"], 1.0); self.assertEqual(r["retrieval"], 1.0)
+    def test_eval_command_fails_when_an_answer_disappears(self):
+        import contextlib, io
+        from aiekte import cli
+        q = str(Path(self.d) / "eval/questions.jsonl"); p = Path(self.d) / "wiki/concepts/comparing-quantized-models.md"
+        def run(*gate):
+            with contextlib.redirect_stdout(io.StringIO()): return cli.main(["eval", "--file", q, *gate])
+        gate = ("--min-retrieval", "0.8", "--min-coverage", "1.0")
+        self.assertEqual(run(*gate), 0)
+        p.write_text(p.read_text().replace("969", "many"))
+        self.assertEqual(run("--min-retrieval", "0.8"), 0)  # the right page is still found
+        self.assertEqual(run(*gate), 1)
     def test_ingest_dedup(self):
         f = Path(self.d) / "x.txt"; f.write_text("hello")
         self.assertEqual(self.c.ingest([f]), ["x.txt"]); self.assertEqual(self.c.ingest([f]), [])

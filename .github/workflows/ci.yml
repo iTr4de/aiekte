@@ -11,4 +11,4 @@ jobs:
         with: { python-version: "3.12" }
       - run: python -m unittest discover tests -v
       - run: python -m aiekte lint
-      - run: python -m aiekte eval --min-retrieval 0.8
+      - run: python -m aiekte eval --min-retrieval 0.8 --min-coverage 1.0
