@@ -12,6 +12,23 @@ class T(unittest.TestCase):
     def test_lint_clean(self): self.assertEqual(self.c.lint(), [])
     def test_search(self):
         self.c.index(); self.assertEqual(self.c.search("backlinks")[0][0], "concepts/llm-wiki")
+    def test_search_sees_added_edited_and_deleted_pages(self):
+        found = lambda q: [h[0] for h in self.c.search(q)]
+        self.c.index(); p = Path(self.d) / "wiki/concepts/new.md"
+        head = "---\ntitle: New\ntype: concept\nsources: []\n---\n"
+        p.write_text(head + "zebrafish"); self.assertEqual(found("zebrafish"), ["concepts/new"])
+        p.write_text(head + "marmalade"); self.assertEqual(found("zebrafish"), []); self.assertEqual(found("marmalade"), ["concepts/new"])
+        p.rename(p.with_name("moved.md")); self.assertEqual(found("marmalade"), ["concepts/moved"])
+        p.with_name("moved.md").unlink(); self.assertEqual(found("marmalade"), [])
+    def test_search_rebuilds_old_format_index(self):
+        import sqlite3
+        c = sqlite3.connect(self.c.DB); c.execute("CREATE VIRTUAL TABLE p USING fts5(slug, title, body)"); c.commit(); c.close()
+        self.assertEqual(self.c.search("backlinks")[0][0], "concepts/llm-wiki")
+    def test_search_reuses_current_index(self):
+        from unittest import mock
+        self.c.index()
+        with mock.patch.object(self.c, "index") as rebuild: self.c.search("backlinks")
+        rebuild.assert_not_called()
     def test_eval(self):
         r = self.c.evaluate(Path(self.d) / "eval/questions.jsonl"); self.assertEqual(r["coverage"], 1.0); self.assertEqual(r["retrieval"], 1.0)
     def test_ingest_dedup(self):
