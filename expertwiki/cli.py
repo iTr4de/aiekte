@@ -1,0 +1,23 @@
+import argparse, json, sys
+from . import core
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="expertwiki")
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    sp.add_parser("init"); sp.add_parser("index"); sp.add_parser("lint")
+    sp.add_parser("ingest").add_argument("files", nargs="+")
+    s = sp.add_parser("search"); s.add_argument("q"); s.add_argument("-k", type=int, default=5)
+    a = sp.add_parser("ask"); a.add_argument("q")
+    e = sp.add_parser("eval"); e.add_argument("--file", default="eval/questions.jsonl"); e.add_argument("--llm", action="store_true")
+    x = ap.parse_args(argv)
+    if x.cmd == "init": core.init(); print("initialized")
+    elif x.cmd == "ingest": print("added:", core.ingest(x.files))
+    elif x.cmd == "index": print("indexed", core.index(), "pages")
+    elif x.cmd == "search":
+        for sl, t, _ in core.search(x.q, x.k): print(f"{sl}\t{t}")
+    elif x.cmd == "lint":
+        issues = core.lint(); print("\n".join(issues) or "0 issues"); return 1 if issues else 0
+    elif x.cmd == "ask": print(core.ask(x.q))
+    elif x.cmd == "eval":
+        r = core.evaluate(x.file, x.llm); print(json.dumps({k: r[k] for k in ("n", "coverage", "retrieval")}))
+    return 0

@@ -1,0 +1,3 @@
+name = "Local LLM evaluation & deterministic AI infrastructure"
+max_page_words = 1200
+citation_required = true
