@@ -8,7 +8,7 @@ Every page starts with YAML frontmatter: `title`, `type` (concept|entity|source|
 ## Operations
 - **ingest**: for each new file in `raw/`, write `sources/<slug>.md` (summary, key claims), then create or update affected concept and entity pages. Add new pages to `index.md`. Append one line to `log.md`.
 - **query**: answer from wiki pages only, citing `[[slug]]`. File durable answers as `analyses/` pages.
-- **lint**: run `python -m expertwiki lint` and fix every issue. Then check for contradictions and stale or unsourced claims, and log the gaps.
+- **lint**: run `python -m aiekte lint` and fix every issue. Then check for contradictions and stale or unsourced claims, and log the gaps.
 
 ## Rules
 Every claim traces to a source in `sources.jsonl`. Never commit files from `raw/`; it is local only. Write summaries in your own words and keep quotations short. When sources disagree, record both with citations. Do not invent facts.

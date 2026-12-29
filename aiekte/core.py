@@ -3,7 +3,7 @@ import hashlib, json, os, re, shutil, sqlite3, urllib.request
 from datetime import date
 from pathlib import Path
 
-ROOT = Path(os.environ.get("EXPERTWIKI_ROOT", "."))
+ROOT = Path(os.environ.get("AIEKTE_ROOT", "."))
 RAW, WIKI, DB = ROOT / "raw", ROOT / "wiki", ROOT / ".index.sqlite"
 REG = ROOT / "sources.jsonl"
 LINK = re.compile(r"\[\[([^\]|#]+)")

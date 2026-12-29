@@ -10,5 +10,5 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: python -m unittest discover tests -v
-      - run: python -m expertwiki lint
-      - run: python -m expertwiki eval --min-retrieval 0.8
+      - run: python -m aiekte lint
+      - run: python -m aiekte eval --min-retrieval 0.8
