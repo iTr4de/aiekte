@@ -8,3 +8,5 @@
 {"id": "q008", "question": "Is Q5_0 better than the F16 original for Llama-3.1-8B?", "keywords": ["not shown to beat", "standard error"], "source_page": "concepts/comparing-quantized-models"}
 {"id": "q009", "question": "How many questions are needed to detect a 3-point difference between two models?", "keywords": ["969"], "source_page": "concepts/comparing-quantized-models"}
 {"id": "q010", "question": "Why can automatic metrics understate the harm of quantization in Japanese?", "keywords": ["1.7%", "16.0%"], "source_page": "concepts/comparing-quantized-models"}
+{"id": "q011", "question": "Does benchmark contamination change the ranking of public models?", "keywords": ["0.997", "46 public models"], "source_page": "concepts/benchmark-contamination"}
+{"id": "q012", "question": "Did Ollama return identical answers at temperature 0 with a fixed seed when requests were sent one at a time?", "keywords": ["the sixth told a different story", "counterexample"], "source_page": "concepts/reproducible-local-evaluation"}

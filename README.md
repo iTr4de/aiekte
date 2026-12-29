@@ -4,7 +4,7 @@
 
 An open community where experts turn what they know into cited wiki pages, and into test questions that show whether the knowledge transfers. Inspired by Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) and [nanochat](https://github.com/karpathy/nanochat); not affiliated with either.
 
-**Status: early.** The tooling works; the wiki holds one sample page. The first domain is local LLM evaluation and deterministic AI infrastructure. The fine-tuned model and leaderboard are planned, not built.
+**Status: early.** The tooling works; the wiki holds one sample page and three pages on local LLM evaluation, drafted with AI help and waiting for expert review. The first domain is local LLM evaluation and deterministic AI infrastructure. The fine-tuned model and leaderboard are planned, not built.
 
 ## Try it
 

@@ -13,7 +13,7 @@ Before opening it, run:
 ```
 python -m unittest discover tests
 python -m aiekte lint
-python -m aiekte eval --min-retrieval 0.8
+python -m aiekte eval --min-retrieval 0.8 --min-coverage 1.0
 ```
 
 ## Rules

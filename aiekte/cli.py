@@ -11,6 +11,7 @@ def main(argv=None):
     a = sp.add_parser("ask"); a.add_argument("q")
     e = sp.add_parser("eval"); e.add_argument("--file", default="eval/questions.jsonl"); e.add_argument("--llm", action="store_true")
     e.add_argument("--min-retrieval", type=float, default=0.0)
+    e.add_argument("--min-coverage", type=float, default=0.0)
     x = ap.parse_args(argv)
     if x.cmd == "init": core.init(); print("initialized")
     elif x.cmd == "ingest": print("added:", core.ingest(x.files, x.url, x.license, x.title))
@@ -22,5 +23,5 @@ def main(argv=None):
     elif x.cmd == "ask": print(core.ask(x.q))
     elif x.cmd == "eval":
         r = core.evaluate(x.file, x.llm); print(json.dumps({k: r[k] for k in ("n", "coverage", "retrieval")}))
-        return 1 if r["retrieval"] < x.min_retrieval else 0
+        return 1 if r["retrieval"] < x.min_retrieval or r["coverage"] < x.min_coverage else 0
     return 0
