@@ -68,18 +68,33 @@ def parse(path):
 def pages(): return sorted(p for p in WIKI.rglob("*.md"))
 def slug(p): return p.relative_to(WIKI).with_suffix("").as_posix()
 
+def fingerprint():
+    """Hash of every page path and its content, to detect added, edited, renamed or deleted pages."""
+    return hashlib.sha256("\n".join(f"{slug(p)} {sha(p)}" for p in pages()).encode()).hexdigest()
+
+def index_is_current():
+    if not DB.exists(): return False
+    c = sqlite3.connect(DB)
+    try: row = c.execute("SELECT fingerprint FROM meta").fetchone()
+    except sqlite3.DatabaseError: return False  # built by an older version, or unreadable
+    finally: c.close()
+    return row is not None and row[0] == fingerprint()
+
 def index():
     if DB.exists(): DB.unlink()
+    seen = fingerprint()  # taken first: a page edited during the build triggers another rebuild
     c = sqlite3.connect(DB)
     c.execute("CREATE VIRTUAL TABLE p USING fts5(slug, title, body)")
     for p in pages():
         m, b = parse(p)
         c.execute("INSERT INTO p VALUES (?,?,?)", (slug(p), m.get("title", ""), b))
+    c.execute("CREATE TABLE meta (fingerprint TEXT)")
+    c.execute("INSERT INTO meta VALUES (?)", (seen,))
     c.commit(); c.close()
     return len(pages())
 
 def search(q, k=5):
-    if not DB.exists(): index()
+    if not index_is_current(): index()
     terms = " OR ".join(re.findall(r"\w+", q)) or '""'
     c = sqlite3.connect(DB)
     rows = c.execute("SELECT slug, title, body FROM p WHERE p MATCH ? ORDER BY bm25(p) LIMIT ?", (terms, k)).fetchall()
