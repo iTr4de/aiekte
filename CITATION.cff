@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use AIEKTE, please cite it as below.
+title: "AIEKTE: AI-driven Expert Knowledge Transfer Excellence"
+type: software
+authors:
+  - given-names: Pierre
+    family-names: Bruynaud
+    affiliation: BrightNTech AI by 7Milestone SAS, Paris, France
+repository-code: https://github.com/iTr4de/aiekte
+license: Apache-2.0
