@@ -11,10 +11,28 @@ One pull request contains:
 Before opening it, run:
 
 ```
+python -m aiekte reviews
 python -m unittest discover tests
 python -m aiekte lint
 python -m aiekte eval --min-retrieval 0.8 --min-coverage 1.0
 ```
+
+## Record an expert review
+
+An expert can review a whole page or one section, by any channel. A maintainer then records it, before editing the page:
+
+```
+python -m aiekte review concepts/my-page --section "Section title" \
+  --reviewer "Name" --interest "author of the cited study" \
+  --source source-id --version v2 --permission 2026-12-31
+```
+
+- `--permission` is the date the person agreed to be named publicly. Without it, do not record the review here.
+- `--interest` is any link to the subject, including having written the source. Write `none declared` if there is none.
+- Leave out `--section` only if the person checked the whole page. Use `--result changes-requested` if they found a problem.
+- Add `--on YYYY-MM-DD` if the review happened on an earlier day, and only if the text has not changed since.
+
+The review appears in [REVIEWS.md](REVIEWS.md) and is marked outdated when the text it covers changes.
 
 ## Rules
 

@@ -5,7 +5,8 @@ class T(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp(); src = Path(__file__).resolve().parents[1]
         for x in ("wiki", "eval"): shutil.copytree(src / x, Path(self.d) / x)
-        shutil.copy2(src / "sources.jsonl", self.d)
+        for x in ("sources.jsonl", "REVIEWS.md", "reviews.jsonl"):
+            if (src / x).exists(): shutil.copy2(src / x, self.d)
         os.environ["AIEKTE_ROOT"] = self.d
         import importlib, aiekte.core as c; self.c = importlib.reload(c)
     def tearDown(self): shutil.rmtree(self.d)
@@ -64,5 +65,35 @@ class T(unittest.TestCase):
         (Path(self.d) / "wiki/concepts/bad.md").write_text("---\ntitle: B\ntype: concept\nsources: [nope.md]\n---\n[[missing]]")
         txt = "\n".join(self.c.lint())
         for s in ("source not in sources.jsonl", "broken link", "orphan"): self.assertIn(s, txt)
+    PAGE, SECTION = "concepts/benchmark-contamination", "Scores and rankings are different questions"
+    def review(self, **kw):
+        args = {"page": self.PAGE, "reviewer": "Test Reviewer", "permission": "2026-01-02", "interest": "none declared"}
+        return self.c.add_review(**{**args, **kw})
+    def edit(self, old, new):
+        p = Path(self.d) / f"wiki/{self.PAGE}.md"; t = p.read_text(); self.assertIn(old, t); p.write_text(t.replace(old, new, 1))
+    def test_section_review_is_outdated_only_when_its_section_changes(self):
+        r = self.review(section=self.SECTION, source="arxiv-2609.02899", version="v2"); self.assertEqual(self.c.lint(), [])
+        self.assertIn("arxiv-2609.02899 v2", self.c.REVIEWS_MD.read_text())
+        self.edit("GSM1k covers school arithmetic only", "GSM1k covers arithmetic only"); self.assertTrue(self.c.is_current(r))
+        self.edit("no model moved more than 3 places", "no model moved more than 4 places"); self.assertFalse(self.c.is_current(r))
+        self.assertIn("REVIEWS.md: out of date, run: python -m aiekte reviews", self.c.lint())
+        self.c.write_reviews(); self.assertEqual(self.c.lint(), [])
+        self.assertIn("outdated: text changed since", self.c.REVIEWS_MD.read_text())
+    def test_confidence_needs_a_current_whole_page_review(self):
+        def blocked(): self.c.write_reviews(); return any("needs a current whole-page" in i for i in self.c.lint())
+        self.edit("confidence: low", "confidence: medium"); self.assertTrue(blocked())
+        self.review(section=self.SECTION); self.assertTrue(blocked())
+        self.review(); self.assertFalse(blocked())
+        self.review(reviewer="Second Reviewer", result="changes-requested"); self.assertTrue(blocked())
+        self.review(reviewer="Second Reviewer"); self.assertFalse(blocked())
+        self.edit("school arithmetic only", "arithmetic only"); self.assertTrue(blocked())
+    def test_review_rejects_bad_records(self):
+        for kw in ({"permission": ""}, {"permission": "yes"}, {"interest": ""}, {"section": "No such section"}, {"page": "concepts/none"},
+                   {"page": "../README"}, {"source": "none"}, {"result": "great"}, {"note": "write to a@example.com"}):
+            with self.subTest(kw), self.assertRaises(ValueError): self.review(**kw)
+        self.assertEqual(self.c.reviews(), [])
+    def test_lint_reports_hand_edited_review(self):
+        self.c.REVIEWS.write_text('{"page": "concepts/llm-wiki"}\n')
+        self.assertIn("reviews.jsonl: line 1: missing permission", self.c.lint())
 
 if __name__ == "__main__": unittest.main()

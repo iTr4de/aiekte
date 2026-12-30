@@ -8,7 +8,7 @@
 
 ## Accepting a page
 
-CI passes, and one person with experience in the topic, other than the author, confirms that the sources support the claims. CI checks structure; it cannot check truth. Until a second expert joins, pages without that review must use `confidence: low`.
+CI passes, and one person with experience in the topic, other than the author, confirms that the sources support the claims. CI checks structure; it cannot check truth. Pages without that review must use `confidence: low`; `lint` enforces this. Reviews are listed in [REVIEWS.md](REVIEWS.md). A review of one section does not raise the confidence of the page.
 
 ## Disagreements
 
