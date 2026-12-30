@@ -22,8 +22,8 @@ python -m aiekte ask "What is the LLM wiki pattern?"
 ## Take part
 
 - **Experts:** add a page, its sources and test questions. See [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Reviewers:** check the substance of pages in your field. See [GOVERNANCE.md](GOVERNANCE.md).
-- **Other fields:** fork the repo, edit `domain.toml`, and replace `wiki/`, `sources.jsonl` and `eval/`.
+- **Reviewers:** check a page, or one section, in your field. See [GOVERNANCE.md](GOVERNANCE.md) and the [reviews so far](REVIEWS.md).
+- **Other fields:** fork the repo, edit `domain.toml`, and replace `wiki/`, `sources.jsonl` and `eval/`. Delete `reviews.jsonl` if present, then run `python -m aiekte reviews`.
 
 The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
