@@ -35,3 +35,5 @@ Code: [Apache-2.0](LICENSE). Content in `wiki/` and `eval/`: [CC BY-SA 4.0](LICE
 
 Pierre Bruynaud | CTO BrightNTech AI<br>
 by 7Milestone SAS, Paris, France
+
+Contact: [BrightNTech contact form](https://brightntech.com/contact?app=aiekte&project_intent=custom-other&project_intent_label=AIEKTE)
