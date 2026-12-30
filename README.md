@@ -33,4 +33,5 @@ Code: [Apache-2.0](LICENSE). Content in `wiki/` and `eval/`: [CC BY-SA 4.0](LICE
 
 ## Credits
 
-Created and maintained by Pierre Bruynaud, CTO, BrightNTech AI by 7Milestone SAS, Paris, France.
+Pierre Bruynaud | CTO BrightNTech AI<br>
+by 7Milestone SAS, Paris, France

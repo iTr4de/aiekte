@@ -2,7 +2,9 @@
 
 - **Contributor:** anyone who opens an issue or pull request.
 - **Reviewer:** a contributor with accepted pages in a topic, invited by its maintainer.
-- **Maintainer:** merges changes and is accountable for a topic. Currently Pierre Bruynaud, CTO, BrightNTech AI by 7Milestone SAS, Paris, France (@iTr4de), for all topics.
+- **Maintainer:** merges changes and is accountable for a topic. Currently @iTr4de for all topics:<br>
+  Pierre Bruynaud | CTO BrightNTech AI<br>
+  by 7Milestone SAS, Paris, France
 
 ## Accepting a page
 
