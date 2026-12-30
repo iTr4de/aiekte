@@ -11,4 +11,4 @@ Every page starts with YAML frontmatter: `title`, `type` (concept|entity|source|
 - **lint**: run `python -m aiekte lint` and fix every issue. Then check for contradictions and stale or unsourced claims, and log the gaps.
 
 ## Rules
-Every claim traces to a source in `sources.jsonl`. Never commit files from `raw/`; it is local only. Write summaries in your own words and keep quotations short. When sources disagree, record both with citations. Do not invent facts.
+Every claim traces to a source in `sources.jsonl`. Never commit files from `raw/`; it is local only. Write summaries in your own words and keep quotations short. When sources disagree, record both with citations. Do not invent facts. Never publish an email address; link to the contact form in `README.md`.
