@@ -8,7 +8,9 @@ A review covers only the part named. It is outdated once that part of the page c
 
 Confidence: low
 
-No expert review yet.
+| Part | Reviewer | Date | Result | Checked against | Declared interest | Note | Status |
+|---|---|---|---|---|---|---|---|
+| Scores and rankings are different questions | Xingyao (Doria) Xiao | 2026-12-30 | confirmed | arxiv-2609.02899 v2 | author of the cited study | covers only the two paragraphs on the study | current |
 
 ## [Comparing quantized models without being fooled by noise](wiki/concepts/comparing-quantized-models.md)
 
