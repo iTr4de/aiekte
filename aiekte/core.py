@@ -154,7 +154,8 @@ def add_review(page, reviewer, permission, interest, section="", result="confirm
 
 def fully_reviewed(page, rows):
     """A current whole-page confirmation, and nobody's latest review of the current text asks for changes."""
-    latest = {(r["reviewer"], r["section"]): r["result"] for r in rows if r["page"] == page and is_current(r)}
+    mine = sorted((r for r in rows if r["page"] == page and is_current(r)), key=lambda r: date.fromisoformat(r["date"]))
+    latest = {(r["reviewer"], r["section"]): r["result"] for r in mine}  # same date: the later record wins
     return "changes-requested" not in latest.values() and any(not s for _, s in latest)
 
 def render_reviews():

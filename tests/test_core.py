@@ -1,7 +1,7 @@
-import os, shutil, tempfile, unittest
+import os, re, shutil, tempfile, unittest
 from pathlib import Path
 
-class T(unittest.TestCase):
+class Base(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp(); src = Path(__file__).resolve().parents[1]
         for x in ("wiki", "eval"): shutil.copytree(src / x, Path(self.d) / x)
@@ -10,6 +10,8 @@ class T(unittest.TestCase):
         os.environ["AIEKTE_ROOT"] = self.d
         import importlib, aiekte.core as c; self.c = importlib.reload(c)
     def tearDown(self): shutil.rmtree(self.d)
+
+class T(Base):
     def test_lint_clean(self): self.assertEqual(self.c.lint(), [])
     def test_search(self):
         self.c.index(); self.assertEqual(self.c.search("backlinks")[0][0], "concepts/llm-wiki")
@@ -65,28 +67,43 @@ class T(unittest.TestCase):
         (Path(self.d) / "wiki/concepts/bad.md").write_text("---\ntitle: B\ntype: concept\nsources: [nope.md]\n---\n[[missing]]")
         txt = "\n".join(self.c.lint())
         for s in ("source not in sources.jsonl", "broken link", "orphan"): self.assertIn(s, txt)
-    PAGE, SECTION = "concepts/benchmark-contamination", "Scores and rankings are different questions"
+
+class ReviewT(Base):
+    """Runs on its own page and an empty registry, so real reviews and page edits cannot break it."""
+    PAGE = "concepts/fixture"
+    def setUp(self):
+        super().setUp(); self.c.REVIEWS.unlink(missing_ok=True)
+        for p in self.c.pages(): p.write_text(re.sub(r"^confidence: \w+$", "confidence: low", p.read_text(), count=1, flags=re.M))
+        self.path = Path(self.d) / f"wiki/{self.PAGE}.md"
+        self.path.write_text("---\ntitle: Fixture\ntype: concept\nsources: [arxiv-2609.02899]\nconfidence: low\n---\n# Fixture\n\n## First\n\nalpha\n\n## Second\n\nbeta\n")
+        with open(Path(self.d) / "wiki/index.md", "a") as f: f.write(f"- [[{self.PAGE}]]\n")
+        self.c.write_reviews()
     def review(self, **kw):
-        args = {"page": self.PAGE, "reviewer": "Test Reviewer", "permission": "2026-01-02", "interest": "none declared"}
+        args = {"page": self.PAGE, "reviewer": "Test Reviewer", "permission": "2026-01-02", "interest": "none declared", "on": "2026-01-02"}
         return self.c.add_review(**{**args, **kw})
     def edit(self, old, new):
-        p = Path(self.d) / f"wiki/{self.PAGE}.md"; t = p.read_text(); self.assertIn(old, t); p.write_text(t.replace(old, new, 1))
+        t = self.path.read_text(); self.assertIn(old, t); self.path.write_text(t.replace(old, new, 1))
+    def blocked(self): self.c.write_reviews(); return any("needs a current whole-page" in i for i in self.c.lint())
     def test_section_review_is_outdated_only_when_its_section_changes(self):
-        r = self.review(section=self.SECTION, source="arxiv-2609.02899", version="v2"); self.assertEqual(self.c.lint(), [])
+        r = self.review(section="Second", source="arxiv-2609.02899", version="v2"); self.assertEqual(self.c.lint(), [])
         self.assertIn("arxiv-2609.02899 v2", self.c.REVIEWS_MD.read_text())
-        self.edit("GSM1k covers school arithmetic only", "GSM1k covers arithmetic only"); self.assertTrue(self.c.is_current(r))
-        self.edit("no model moved more than 3 places", "no model moved more than 4 places"); self.assertFalse(self.c.is_current(r))
+        self.edit("alpha", "changed"); self.assertTrue(self.c.is_current(r))
+        self.edit("beta", "changed"); self.assertFalse(self.c.is_current(r))
         self.assertIn("REVIEWS.md: out of date, run: python -m aiekte reviews", self.c.lint())
         self.c.write_reviews(); self.assertEqual(self.c.lint(), [])
         self.assertIn("outdated: text changed since", self.c.REVIEWS_MD.read_text())
     def test_confidence_needs_a_current_whole_page_review(self):
-        def blocked(): self.c.write_reviews(); return any("needs a current whole-page" in i for i in self.c.lint())
-        self.edit("confidence: low", "confidence: medium"); self.assertTrue(blocked())
-        self.review(section=self.SECTION); self.assertTrue(blocked())
-        self.review(); self.assertFalse(blocked())
-        self.review(reviewer="Second Reviewer", result="changes-requested"); self.assertTrue(blocked())
-        self.review(reviewer="Second Reviewer"); self.assertFalse(blocked())
-        self.edit("school arithmetic only", "arithmetic only"); self.assertTrue(blocked())
+        self.edit("confidence: low", "confidence: medium"); self.assertTrue(self.blocked())
+        self.review(section="Second"); self.assertTrue(self.blocked())
+        self.review(); self.assertFalse(self.blocked())
+        self.review(reviewer="Second Reviewer", result="changes-requested"); self.assertTrue(self.blocked())
+        self.review(reviewer="Second Reviewer"); self.assertFalse(self.blocked())
+        self.edit("alpha", "changed"); self.assertTrue(self.blocked())
+    def test_latest_review_is_chosen_by_date_not_by_order_of_entry(self):
+        self.edit("confidence: low", "confidence: medium")
+        self.review(on="2026-01-05", result="changes-requested")
+        self.review(on="2026-01-04"); self.assertTrue(self.blocked())
+        self.review(on="2026-01-06"); self.assertFalse(self.blocked())
     def test_review_rejects_bad_records(self):
         for kw in ({"permission": ""}, {"permission": "yes"}, {"interest": ""}, {"section": "No such section"}, {"page": "concepts/none"},
                    {"page": "../README"}, {"source": "none"}, {"result": "great"}, {"note": "write to a@example.com"}):
