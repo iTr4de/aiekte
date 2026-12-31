@@ -24,7 +24,9 @@ If every model has seen a benchmark to a similar degree, all scores rise and the
 
 Uneven contamination does change rankings. On GSM8K, two models deliberately trained on test questions fell 10 and 17 places when scored on paraphrases ([Xiao and Cheng, 2026](https://arxiv.org/html/2609.02899)).
 
-So distrust the absolute score first. The ranking may hold for general-purpose public models, but not for a model tuned on the test or on data that resembles it.
+## Which to distrust first
+
+Distrust the absolute score first. The ranking may hold for general-purpose public models, but not for a model tuned on the test or on data that resembles it.
 
 ## What to do
 
@@ -43,3 +45,7 @@ GSM1k covers school arithmetic only, so its size of effect should not be assumed
 ## Related
 
 [[concepts/reproducible-local-evaluation]], [[concepts/comparing-quantized-models]]
+
+## Expert review
+
+On 30 December 2026, Xingyao (Doria) Xiao, an author of the cited study, confirmed that the two paragraphs on it are fair and that the numbers match version 2 of the paper. Her review covers only those paragraphs, under "Scores and rankings are different questions".
